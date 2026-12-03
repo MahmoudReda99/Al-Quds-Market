@@ -48,18 +48,26 @@ export default function CartDrawer() {
   };
 
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && closeCart()}>
+    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && closeCart()} modal={false}>
       <Dialog.Portal>
-        {/* Backdrop */}
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-fade-in" />
+        {/* Non-blocking backdrop beneath header so other header icons stay directly clickable */}
+        {isOpen && (
+          <div
+            className="fixed inset-x-0 bottom-0 top-[76px] sm:top-[84px] z-40 bg-black/45 backdrop-blur-[1px] animate-fade-in"
+            onClick={closeCart}
+            aria-hidden="true"
+          />
+        )}
 
-        {/* Drawer content sliding from logical end (left in RTL, right in LTR) */}
+        {/* Drawer content sliding from the left edge below header (matching left Cart icon) */}
         <Dialog.Content
-          className={`fixed inset-y-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out ${
-            isRtl
-              ? 'left-0 data-[state=closed]:-translate-x-full'
-              : 'right-0 data-[state=closed]:translate-x-full'
-          }`}
+          onInteractOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest('[data-header-bar]')) {
+              e.preventDefault();
+            }
+          }}
+          className="fixed bottom-0 top-[76px] sm:top-[84px] left-0 z-[45] flex w-full max-w-md flex-col bg-white shadow-2xl border-e border-surface-border transition-transform duration-300 ease-in-out data-[state=closed]:-translate-x-full"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-surface-border px-5 py-4">

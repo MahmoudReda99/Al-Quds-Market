@@ -14,7 +14,6 @@ import type { SupportedLanguage } from '@/lib/i18n';
 import { useCategoriesQuery, useProductsQuery } from '@/features/catalog/hooks';
 import ProductCard from '@/features/catalog/ProductCard';
 import { getCategoryFallback } from '@/lib/categoryImages';
-import DeliveryLocationBar from '@/features/delivery/DeliveryLocationBar';
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -33,11 +32,6 @@ export default function HomePage() {
 
   return (
     <div className="animate-fade-in">
-      {/* InstaShop-Style Delivering-to Bar */}
-      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-        <DeliveryLocationBar />
-      </div>
-
       {/* Hero Section */}
       <HeroSection t={t} ArrowIcon={ArrowIcon} />
 

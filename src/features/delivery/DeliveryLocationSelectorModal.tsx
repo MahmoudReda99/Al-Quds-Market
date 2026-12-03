@@ -76,16 +76,16 @@ export default function DeliveryLocationSelectorModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="delivery-modal-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-x-0 bottom-0 top-[76px] sm:top-[84px] z-[48] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
     >
       {/* Backdrop */}
       <div
         onClick={() => setOpen(false)}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-x-0 bottom-0 top-[76px] sm:top-[84px] bg-black/60 backdrop-blur-xs transition-opacity"
       />
 
       {/* Modal Card / Bottom Sheet on mobile */}
-      <div className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-surface-border bg-white shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-surface-border bg-white shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-5.5rem)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-surface-border px-5 py-4 bg-surface-muted/30">
           <div className="flex items-center gap-2.5">

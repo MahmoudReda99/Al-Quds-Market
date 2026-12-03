@@ -16,12 +16,13 @@ export default function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      onClick={close}
+      className="fixed inset-x-0 bottom-0 top-[76px] sm:top-[84px] z-[48] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl animate-slide-up border border-surface-border max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl animate-slide-up border border-surface-border max-h-[calc(100dvh-6rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}

@@ -15,7 +15,7 @@ interface LogoProps {
 
 const sizes = {
   sm: 'h-9 w-12',
-  md: 'h-12 w-16 sm:h-14 sm:w-[76px]',
+  md: 'h-14 w-[74px] sm:h-16 sm:w-[86px]',
   lg: 'h-20 w-[106px]',
   xl: 'h-24 w-32 sm:h-28 sm:w-36',
 };
