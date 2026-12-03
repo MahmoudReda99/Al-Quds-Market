@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import type { SupportedLanguage } from '@/lib/i18n';
 import i18n from '@/lib/i18n';
 import Logo from '@/components/ui/Logo';
+import DeliveryLocationBar from '@/features/delivery/DeliveryLocationBar';
 
 export default function Header() {
   const { t } = useTranslation();
@@ -90,21 +91,22 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-surface-border bg-white/95 backdrop-blur-sm">
       {/* Top Bar */}
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Logo & Brand Name displayed side-by-side on all screens */}
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
+        {/* Official Al-Quds Market Logo Lockup */}
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 rounded-lg"
+          className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 rounded-lg"
           aria-label={t('common.appName')}
         >
           <Logo size="md" showText={false} />
-          <span className="text-sm font-bold text-brand-700 leading-none sm:text-lg whitespace-nowrap">
-            {t('common.appName')}
-          </span>
+          <span className="sr-only">{t('common.appName')}</span>
         </Link>
 
+        {/* Delivery Location pill — desktop */}
+        <DeliveryLocationBar variant="compact" className="hidden lg:flex shrink-0 ms-2" />
+
         {/* Search bar — desktop */}
-        <div className="relative mx-4 hidden flex-1 md:flex max-w-lg">
+        <div className="relative mx-3 hidden flex-1 md:flex max-w-lg">
           <SearchBar />
         </div>
 
@@ -226,7 +228,7 @@ export default function Header() {
               className={({ isActive }) =>
                 cn(
                   'text-sm font-medium transition-colors hover:text-brand-700',
-                  isActive ? 'text-brand-700' : 'text-foreground-muted'
+                  isActive ? 'text-brand-700 font-bold' : 'text-foreground-muted'
                 )
               }
             >
@@ -243,6 +245,9 @@ export default function Header() {
           aria-label="Mobile navigation"
         >
           <div className="divide-y divide-surface-border px-4">
+            <div className="py-2.5">
+              <DeliveryLocationBar variant="banner" />
+            </div>
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}

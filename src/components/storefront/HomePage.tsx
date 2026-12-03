@@ -14,6 +14,7 @@ import type { SupportedLanguage } from '@/lib/i18n';
 import { useCategoriesQuery, useProductsQuery } from '@/features/catalog/hooks';
 import ProductCard from '@/features/catalog/ProductCard';
 import { getCategoryFallback } from '@/lib/categoryImages';
+import DeliveryLocationBar from '@/features/delivery/DeliveryLocationBar';
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -32,6 +33,11 @@ export default function HomePage() {
 
   return (
     <div className="animate-fade-in">
+      {/* InstaShop-Style Delivering-to Bar */}
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <DeliveryLocationBar />
+      </div>
+
       {/* Hero Section */}
       <HeroSection t={t} ArrowIcon={ArrowIcon} />
 
@@ -150,10 +156,10 @@ export default function HomePage() {
           </h2>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { Icon: Truck, titleKey: 'home.feature1Title', descKey: 'home.feature1Desc', color: 'text-blue-600', bg: 'bg-blue-50' },
-              { Icon: Leaf, titleKey: 'home.feature2Title', descKey: 'home.feature2Desc', color: 'text-green-600', bg: 'bg-green-50' },
-              { Icon: Tag, titleKey: 'home.feature3Title', descKey: 'home.feature3Desc', color: 'text-amber-600', bg: 'bg-amber-50' },
-              { Icon: ShieldCheck, titleKey: 'home.feature4Title', descKey: 'home.feature4Desc', color: 'text-purple-600', bg: 'bg-purple-50' },
+              { Icon: Truck, titleKey: 'home.feature1Title', descKey: 'home.feature1Desc', color: 'text-brand-700', bg: 'bg-brand-50' },
+              { Icon: Leaf, titleKey: 'home.feature2Title', descKey: 'home.feature2Desc', color: 'text-leaf-600', bg: 'bg-brand-50' },
+              { Icon: Tag, titleKey: 'home.feature3Title', descKey: 'home.feature3Desc', color: 'text-accent-600', bg: 'bg-accent-50' },
+              { Icon: ShieldCheck, titleKey: 'home.feature4Title', descKey: 'home.feature4Desc', color: 'text-brand-800', bg: 'bg-surface-subtle' },
             ].map(({ Icon, titleKey, descKey, color, bg }) => (
               <div
                 key={titleKey}
@@ -214,9 +220,18 @@ function HeroSection({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/categories" className="btn-primary bg-white text-brand-800 hover:bg-brand-50 px-6 py-3">
+              <Link
+                to="/categories"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-400 px-6 py-3 text-sm font-black text-brand-950 shadow-lg shadow-black/20 transition-all hover:bg-accent-300 active:scale-[0.98]"
+              >
                 {t('home.shopNow')}
                 <ArrowIcon size={18} aria-hidden="true" />
+              </Link>
+              <Link
+                to="/category/offers"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+              >
+                {t('common.offers')}
               </Link>
             </div>
 

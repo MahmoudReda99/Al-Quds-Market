@@ -277,7 +277,7 @@ export default function ProductQuickViewModal() {
                 isOutOfStock
                   ? 'bg-surface-border text-foreground-subtle cursor-not-allowed'
                   : justAdded
-                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  ? 'bg-brand-600 hover:bg-brand-700'
                   : 'bg-brand-700 hover:bg-brand-800'
               )}
             >

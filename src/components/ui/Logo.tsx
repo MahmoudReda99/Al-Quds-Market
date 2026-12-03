@@ -1,55 +1,64 @@
 import { cn } from '@/lib/utils';
+import alQudsLogo from './Al-Quds Market Grocery Logo.png';
 
 interface LogoProps {
   className?: string;
-  /** Size in pixels for the icon container */
-  size?: 'sm' | 'md' | 'lg';
-  /** Show the wordmark text alongside the icon */
+  /** Size preset for the logo container */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Surface variant: 'default' blends seamlessly on light backgrounds; 'badge' wraps in a crisp white pill for dark backgrounds */
+  variant?: 'default' | 'badge';
+  /** Show optional wordmark text alongside the logo */
   showText?: boolean;
   /** Override text color */
   textClassName?: string;
 }
 
 const sizes = {
-  sm: 'h-7 w-7',
-  md: 'h-9 w-9',
-  lg: 'h-12 w-12',
+  sm: 'h-9 w-12',
+  md: 'h-12 w-16 sm:h-14 sm:w-[76px]',
+  lg: 'h-20 w-[106px]',
+  xl: 'h-24 w-32 sm:h-28 sm:w-36',
 };
 
 const textSizes = {
-  sm: 'text-base',
-  md: 'text-lg',
-  lg: 'text-2xl',
+  sm: 'text-sm',
+  md: 'text-base',
+  lg: 'text-xl',
+  xl: 'text-2xl',
 };
 
 /**
  * Al Quds Market brand logo.
- * Renders the icon mark with optional wordmark.
+ * Uses the official `Al-Quds Market Grocery Logo.png` lockup with tight framing.
  */
 export default function Logo({
   className,
   size = 'md',
-  showText = true,
+  variant = 'default',
+  showText = false,
   textClassName,
 }: LogoProps) {
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      {/* Icon mark */}
+    <div className={cn('inline-flex items-center gap-2.5', className)}>
       <div
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-xl bg-brand-700 p-1.5',
+          'relative flex shrink-0 items-center justify-center overflow-hidden',
+          variant === 'badge' &&
+            'rounded-xl bg-white px-1.5 py-1 shadow-sm ring-1 ring-black/5',
           sizes[size]
         )}
-        aria-hidden="true"
       >
         <img
-          src="/logo.jpg"
-          alt=""
-          className="h-full w-full rounded-lg object-contain"
+          src={alQudsLogo}
+          alt="القدس ماركت | Al-Quds Market"
+          className={cn(
+            'h-full w-full object-contain scale-[1.18] -translate-y-[1%] select-none',
+            variant === 'default' && 'mix-blend-multiply'
+          )}
         />
       </div>
 
-      {/* Wordmark */}
+      {/* Optional Wordmark */}
       {showText && (
         <span
           className={cn(

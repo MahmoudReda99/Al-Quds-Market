@@ -7,9 +7,10 @@
 ───────────────────────────────────────────── */
 :root {
   --radius: 0.75rem;
-  --brand: #15803d;
+  --brand: #0e5a23;
   --brand-light: #22c55e;
-  --brand-dark: #166534;
+  --brand-dark: #073314;
+  --accent: #f59e0b;
 }
 
 /* ─────────────────────────────────────────────
@@ -26,7 +27,7 @@
   }
 
   body {
-    @apply bg-surface text-foreground font-sans;
+    @apply bg-[#fbfbf8] text-foreground font-sans;
     min-height: 100dvh;
   }
 
@@ -62,13 +63,13 @@
     text-align: end;
   }
 
-  /* Brand gradient (hero, banners) */
+  /* Brand gradient (hero, banners) — Deep Pine derived from logo */
   .bg-brand-gradient {
-    background: linear-gradient(135deg, #15803d 0%, #166534 50%, #14532d 100%);
+    background: linear-gradient(135deg, #0e5a23 0%, #0a451b 55%, #073314 100%);
   }
 
   .bg-fresh-gradient {
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+    background: linear-gradient(135deg, #f0f7f2 0%, #dcf0e2 62%, #fef9e7 100%);
   }
 
   /* Product card hover effect */
@@ -152,5 +153,38 @@
 
   .badge-red {
     @apply badge bg-red-100 text-red-800;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Print Styles for Digital Receipts
+───────────────────────────────────────────── */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print,
+  button:not(.allow-print),
+  .print-hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 12pt;
+  }
+
+  .print-clean {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .print-border {
+    border: 1px solid #e5e7eb !important;
   }
 }

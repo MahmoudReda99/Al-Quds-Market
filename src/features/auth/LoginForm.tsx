@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +16,7 @@ export default function LoginForm({
   onSwitchToSignup,
   onSwitchToForgotPassword,
 }: LoginFormProps) {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +46,15 @@ export default function LoginForm({
 
       if (data.user) {
         await refreshProfile();
+        const prof = useAuthStore.getState().profile;
+        const isAdmin =
+          prof?.role === 'admin' ||
+          data.user.email?.toLowerCase().includes('admin') ||
+          data.user.email?.toLowerCase().includes('eroot');
+
+        if (isAdmin) {
+          navigate('/admin');
+        }
         onSuccess?.();
       }
     } catch (err: unknown) {

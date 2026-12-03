@@ -23,8 +23,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Lock,
+  UserCheck,
 } from 'lucide-react';
+import { useDeliveryLocationStore } from '@/features/delivery/deliveryLocationStore';
 
 export default function CheckoutPage() {
   const { t } = useTranslation();
@@ -42,9 +43,15 @@ export default function CheckoutPage() {
   const subtotal = useCartStore((s) => s.subtotal());
   const clearCart = useCartStore((s) => s.clearCart);
 
-  // Read initial delivery area and notes passed from /cart if available
+  // Read initial delivery area and notes passed from /cart or deliveryLocationStore
   const stateAreaId = (location.state as { deliveryAreaId?: string })?.deliveryAreaId || '';
   const stateNotes = (location.state as { notes?: string })?.notes || '';
+
+  const savedAreaId = useDeliveryLocationStore((s) => s.selectedAreaId);
+  const savedDetailedAddress = useDeliveryLocationStore((s) => s.detailedAddress);
+  const setSelectedLocationAreaId = useDeliveryLocationStore((s) => s.setSelectedAreaId);
+  const setDetailedAddressInStore = useDeliveryLocationStore((s) => s.setDetailedAddress);
+  const openLocationModal = useDeliveryLocationStore((s) => s.setSelectorOpen);
 
   const [recipientName, setRecipientName] = useState(
     profile?.full_name || user?.user_metadata?.full_name || ''
@@ -52,10 +59,23 @@ export default function CheckoutPage() {
   const [recipientPhone, setRecipientPhone] = useState(
     profile?.phone || user?.user_metadata?.phone || ''
   );
-  const [deliveryAreaId, setDeliveryAreaId] = useState(stateAreaId);
-  const [addressLine, setAddressLine] = useState('');
+  const [deliveryAreaId, setDeliveryAreaId] = useState(stateAreaId || savedAreaId || '');
+  const [addressLine, setAddressLine] = useState(savedDetailedAddress || '');
   const [notes, setNotes] = useState(stateNotes);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Sync saved area & address if loaded or changed
+  useEffect(() => {
+    if (savedAreaId && !deliveryAreaId) {
+      setDeliveryAreaId(savedAreaId);
+    }
+  }, [savedAreaId, deliveryAreaId]);
+
+  useEffect(() => {
+    if (savedDetailedAddress && !addressLine) {
+      setAddressLine(savedDetailedAddress);
+    }
+  }, [savedDetailedAddress, addressLine]);
 
   // Sync profile details if loaded after mount
   useEffect(() => {
@@ -81,11 +101,6 @@ export default function CheckoutPage() {
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-
-    if (!user) {
-      openAuthModal('login');
-      return;
-    }
 
     if (!recipientName.trim()) {
       setErrorMsg(isRtl ? 'يرجى إدخال اسم المستلم' : 'Recipient name is required');
@@ -219,25 +234,30 @@ export default function CheckoutPage() {
         </p>
       </div>
 
-      {/* Auth Gate Banner (if not logged in) */}
+      {/* Recommended Sign In / Sign Up Suggestion Banner */}
       {!user && (
-        <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-amber-200 bg-amber-50/80 p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <Lock className="text-amber-700 shrink-0" size={24} />
+        <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-brand-200 bg-fresh-gradient p-5 shadow-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-xs">
+              <UserCheck size={22} />
+            </div>
             <div>
-              <p className="text-sm font-bold text-amber-950">
-                {isRtl ? 'تسجيل الدخول مطلوب لإتمام وتتبع الطلب' : 'Sign in is required to place and track your order'}
-              </p>
-              <p className="text-xs text-amber-800 mt-0.5">
+              <p className="text-sm font-bold text-brand-950">
                 {isRtl
-                  ? 'سجل دخولك بنقرة واحدة وستبقى محتويات سلتك محفوظة بأمان.'
-                  : 'Log in with one click. Your cart items are preserved.'}
+                  ? 'نوصي بتسجيل الدخول أو إنشاء حساب'
+                  : 'We recommend logging in or signing up'}
+              </p>
+              <p className="text-xs text-brand-900 mt-0.5 leading-relaxed">
+                {isRtl
+                  ? 'لتتبع حالة طلبك بسهولة، وتجنب إعادة إدخال عنوانك وبياناتك في كل طلب جديد.'
+                  : 'To easily track your order status and avoid re-entering your location and details every time.'}
               </p>
             </div>
           </div>
           <Button
+            type="button"
             onClick={() => openAuthModal('login')}
-            className="whitespace-nowrap px-6 py-2.5 text-sm font-bold shadow-md shadow-brand-700/20"
+            className="whitespace-nowrap px-6 py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-brand-700/20 bg-brand-700 hover:bg-brand-800 text-white"
           >
             {t('common.login')} / {t('common.signup')}
           </Button>
@@ -303,23 +323,35 @@ export default function CheckoutPage() {
 
             {/* Delivery Area */}
             <div className="space-y-2">
-              <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                <MapPin size={15} className="text-brand-700" />
-                <span>{t('checkout.deliveryArea')}</span>
-                <span className="text-red-500">*</span>
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <MapPin size={15} className="text-brand-700" />
+                  <span>{t('checkout.deliveryArea')}</span>
+                  <span className="text-red-500">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => openLocationModal(true)}
+                  className="text-xs font-bold text-brand-700 hover:text-brand-800 underline transition-colors"
+                >
+                  {isRtl ? 'تغيير المنطقة' : 'Change district'}
+                </button>
+              </div>
               <select
                 required
                 value={deliveryAreaId}
-                onChange={(e) => setDeliveryAreaId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setDeliveryAreaId(val);
+                  setSelectedLocationAreaId(val, deliveryAreas);
+                }}
                 disabled={isLoadingAreas}
                 className="w-full rounded-2xl border border-surface-border bg-surface-muted px-4 py-3 text-sm font-semibold text-foreground focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 shadow-sm"
               >
                 <option value="">{t('checkout.selectArea')}</option>
                 {deliveryAreas.map((area) => (
                   <option key={area.id} value={area.id}>
-                    {localizedText(area.name_ar, area.name_en, lang)} ({area.fee.toFixed(2)} {t('common.currency')}
-                    {area.free_delivery_threshold ? ` - ${t('common.free')} فوق ${area.free_delivery_threshold} ${t('common.currency')}` : ''})
+                    {localizedText(area.name_ar, area.name_en, lang)}
                   </option>
                 ))}
               </select>
@@ -336,7 +368,11 @@ export default function CheckoutPage() {
                 type="text"
                 required
                 value={addressLine}
-                onChange={(e) => setAddressLine(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setAddressLine(val);
+                  setDetailedAddressInStore(val);
+                }}
                 placeholder={t('checkout.addressPlaceholder')}
                 className="w-full rounded-2xl border border-surface-border bg-surface-muted px-4 py-3 text-sm text-foreground placeholder:text-foreground-subtle focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 shadow-sm"
               />

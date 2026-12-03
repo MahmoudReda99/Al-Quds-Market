@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCustomerOrdersQuery } from './hooks';
 import { localizedText, cn } from '@/lib/utils';
@@ -17,7 +18,12 @@ import {
   CheckCircle2,
   Truck,
   XCircle,
+  Search,
+  Lock,
+  Receipt,
+  Sparkles,
 } from 'lucide-react';
+import { useAuthStore } from '@/features/auth/store';
 
 export function getStatusBadge(status: OrderStatus, lang: SupportedLanguage) {
   const isRtl = lang === 'ar';
@@ -63,11 +69,30 @@ export function getStatusBadge(status: OrderStatus, lang: SupportedLanguage) {
 
 export default function OrdersPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const lang = (i18n.language as SupportedLanguage) ?? 'ar';
   const isRtl = lang === 'ar';
   const ArrowIcon = isRtl ? ArrowRight : ArrowLeft;
 
+  const user = useAuthStore((s) => s.user);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const isGuest = !user || Boolean(user.is_anonymous) || Boolean(user.user_metadata?.is_guest);
+
+  const [orderLookupInput, setOrderLookupInput] = useState('');
+  const [lookupError, setLookupError] = useState('');
+
   const { data: orders = [], isLoading } = useCustomerOrdersQuery();
+
+  const handleLookupOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = orderLookupInput.trim().replace(/^#/, '');
+    if (!val) {
+      setLookupError(isRtl ? 'يرجى إدخال رقم الطلب' : 'Please enter an order number');
+      return;
+    }
+    setLookupError('');
+    navigate(`/orders/${val}`);
+  };
 
   if (isLoading) {
     return (
@@ -79,31 +104,151 @@ export default function OrdersPage() {
 
   if (orders.length === 0) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center animate-fade-in">
-        <div className="rounded-3xl border border-surface-border bg-white p-8 sm:p-12 shadow-card">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-700 mb-4">
-            <Package size={40} />
-          </div>
-          <h2 className="text-2xl font-black text-foreground">
-            {isRtl ? 'لا توجد طلبات سابقة' : 'No previous orders'}
-          </h2>
-          <p className="mt-2 text-sm text-foreground-muted">
-            {isRtl
-              ? 'لم تقم بإنشاء أي طلبات حتى الآن. استكشف أقسام المتجر وابدأ التسوق!'
-              : 'You have not placed any orders yet. Explore our grocery catalog!'}
-          </p>
-          <Link to="/categories" className="mt-6 inline-block w-full">
-            <Button className="w-full py-3.5 text-base font-bold shadow-md shadow-brand-700/20">
-              {t('home.shopNow')}
+      <div className="mx-auto max-w-xl px-4 py-12 text-center animate-fade-in">
+        {isGuest ? (
+          <div className="rounded-3xl border border-brand-200 bg-white p-8 sm:p-10 shadow-card space-y-6">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+              <Lock size={32} />
+            </div>
+
+            <div>
+              <h2 className="text-xl sm:text-2xl font-black text-brand-950">
+                {isRtl ? 'سجل دخولك لعرض وتتبع طلباتك' : 'Sign in to view & track your orders'}
+              </h2>
+              <p className="mt-2 text-xs sm:text-sm text-foreground-muted leading-relaxed">
+                {isRtl
+                  ? 'قم بتسجيل الدخول للاطلاع على تاريخ مشترياتك الكامل، تتبع المندوب لحظياً، وتحميل فواتيرك السابقة.'
+                  : 'Log in to view your complete order history, track deliveries in real time, and view receipts.'}
+              </p>
+            </div>
+
+            <Button
+              onClick={() => openAuthModal('login')}
+              className="w-full py-3.5 text-sm font-bold shadow-md shadow-brand-700/20 flex items-center justify-center gap-2"
+            >
+              <Sparkles size={16} />
+              <span>{isRtl ? 'تسجيل الدخول / إنشاء حساب' : 'Sign In / Register'}</span>
             </Button>
-          </Link>
-        </div>
+
+            {/* Quick lookup box for guest */}
+            <div className="border-t border-surface-border pt-6 text-start">
+              <h3 className="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+                <Receipt size={14} className="text-brand-700" />
+                <span>{isRtl ? 'لديك رقم طلب وترغب في عرض فاتورته؟' : 'Looking for a specific receipt?'}</span>
+              </h3>
+              <form onSubmit={handleLookupOrder} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-foreground-muted" />
+                  <input
+                    type="text"
+                    value={orderLookupInput}
+                    onChange={(e) => {
+                      setOrderLookupInput(e.target.value);
+                      if (lookupError) setLookupError('');
+                    }}
+                    placeholder={isRtl ? 'أدخل رقم الطلب (مثال: 1001)' : 'Enter Order #'}
+                    className="w-full rounded-xl border border-surface-border bg-surface-muted/30 py-2.5 ps-9 pe-3 text-xs text-foreground placeholder:text-foreground-subtle focus:border-brand-600 focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <Button type="submit" variant="secondary" className="px-4 py-2.5 text-xs font-bold shrink-0">
+                  {isRtl ? 'عرض الفاتورة' : 'View'}
+                </Button>
+              </form>
+              {lookupError && (
+                <p className="text-[11px] text-red-600 mt-1">{lookupError}</p>
+              )}
+            </div>
+
+            <div className="pt-2">
+              <Link to="/categories">
+                <Button variant="ghost" className="w-full text-xs text-foreground-muted hover:text-brand-700">
+                  {t('home.shopNow')}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-surface-border bg-white p-8 sm:p-12 shadow-card">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-700 mb-4">
+              <Package size={40} />
+            </div>
+            <h2 className="text-2xl font-black text-foreground">
+              {isRtl ? 'لا توجد طلبات سابقة' : 'No previous orders'}
+            </h2>
+            <p className="mt-2 text-sm text-foreground-muted">
+              {isRtl
+                ? 'لم تقم بإنشاء أي طلبات حتى الآن. استكشف أقسام المتجر وابدأ التسوق!'
+                : 'You have not placed any orders yet. Explore our grocery catalog!'}
+            </p>
+            <Link to="/categories" className="mt-6 inline-block w-full">
+              <Button className="w-full py-3.5 text-base font-bold shadow-md shadow-brand-700/20">
+                {t('home.shopNow')}
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
+      {/* Guest Callout Banner & Lookup (if guest has cached orders) */}
+      {isGuest && (
+        <div className="mb-8 rounded-3xl border border-brand-200 bg-gradient-to-br from-brand-50/80 via-white to-brand-50/30 p-6 shadow-card space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-xs">
+                <Lock size={18} />
+              </div>
+              <div>
+                <h2 className="text-base font-black text-brand-950">
+                  {isRtl ? 'طلبات محفوظة محلياً على هذا الجهاز' : 'Orders saved on this device'}
+                </h2>
+                <p className="text-xs text-foreground-muted mt-0.5">
+                  {isRtl
+                    ? 'سجل دخولك لربط جميع طلباتك بحساب دائم، وحفظ عناوينك، وتتبع السائق لحظياً على الخريطة.'
+                    : 'Sign in to link orders to your account, save addresses, and track drivers live.'}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              onClick={() => openAuthModal('signup')}
+              className="px-5 py-2.5 text-xs font-bold shadow-xs shrink-0 flex items-center justify-center gap-1.5"
+            >
+              <Sparkles size={14} />
+              <span>{isRtl ? 'تسجيل الدخول / إنشاء حساب' : 'Sign In / Register'}</span>
+            </Button>
+          </div>
+
+          {/* Quick Lookup Form */}
+          <div className="border-t border-brand-200/60 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <span className="text-foreground-muted font-medium">
+              {isRtl ? 'بحث سريع عن فاتورة طلب آخر:' : 'Quick lookup for another order receipt:'}
+            </span>
+            <form onSubmit={handleLookupOrder} className="flex gap-2 w-full sm:w-80">
+              <input
+                type="text"
+                value={orderLookupInput}
+                onChange={(e) => {
+                  setOrderLookupInput(e.target.value);
+                  if (lookupError) setLookupError('');
+                }}
+                placeholder={isRtl ? 'أدخل رقم الطلب...' : 'Enter order #...'}
+                className="flex-1 rounded-xl border border-surface-border bg-white px-3 py-1.5 text-xs text-foreground placeholder:text-foreground-subtle focus:border-brand-600 focus:outline-none"
+              />
+              <Button type="submit" variant="secondary" className="px-3 py-1.5 text-xs font-bold shrink-0">
+                {isRtl ? 'بحث' : 'Search'}
+              </Button>
+            </form>
+          </div>
+          {lookupError && (
+            <p className="text-[11px] text-red-600">{lookupError}</p>
+          )}
+        </div>
+      )}
+
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -112,8 +257,8 @@ export default function OrdersPage() {
           </h1>
           <p className="mt-1 text-sm text-foreground-muted">
             {isRtl
-              ? `لديك ${orders.length} ${orders.length === 1 ? 'طلب' : 'طلبات'} سابقة`
-              : `You have ${orders.length} past ${orders.length === 1 ? 'order' : 'orders'}`}
+              ? `لديك ${orders.length} ${orders.length === 1 ? 'طلب' : 'طلبات'} مسجلة`
+              : `You have ${orders.length} recorded ${orders.length === 1 ? 'order' : 'orders'}`}
           </p>
         </div>
       </div>

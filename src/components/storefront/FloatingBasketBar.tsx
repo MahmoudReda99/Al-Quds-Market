@@ -39,7 +39,7 @@ export default function FloatingBasketBar() {
       {/* Free Delivery Pill Notice — Controlled by Admin (Toggle & Threshold) */}
       {isPromoEnabled && (
         <div className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-foreground shadow-md border border-surface-border backdrop-blur-sm">
-          <Sparkles size={13} className="text-emerald-600 shrink-0" />
+          <Sparkles size={13} className="text-accent-500 shrink-0" />
           <span>
             {qualifiesForFreeDelivery
               ? isAr
@@ -52,15 +52,15 @@ export default function FloatingBasketBar() {
         </div>
       )}
 
-      {/* Main InstaShop-Style Floating Basket Button */}
+      {/* Main Floating Basket Button */}
       <button
         type="button"
         onClick={openCart}
-        className="group flex items-center justify-between gap-3 sm:gap-5 rounded-2xl sm:rounded-full bg-emerald-600 px-4 sm:px-6 py-3 text-white shadow-xl hover:bg-emerald-700 active:scale-95 transition-all duration-200 border-2 border-white/20 min-w-[240px] sm:min-w-[280px]"
+        className="group flex items-center justify-between gap-3 sm:gap-5 rounded-2xl sm:rounded-full bg-brand-700 px-4 sm:px-6 py-3 text-white shadow-xl hover:bg-brand-800 active:scale-95 transition-all duration-200 border border-accent-400/40 min-w-[240px] sm:min-w-[280px]"
         aria-label={`${t('common.cart')} - ${itemCount} ${t('common.items')}`}
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/20 text-xs font-black text-white">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-400 text-xs font-black text-brand-950 shadow-xs">
             {itemCount}
           </span>
           <span className="text-sm font-black tracking-wide uppercase">

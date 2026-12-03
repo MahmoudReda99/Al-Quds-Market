@@ -15,36 +15,43 @@ export default {
       },
       colors: {
         brand: {
-          50:  '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
+          50:  '#f0f7f2',
+          100: '#dcf0e2',
+          200: '#b7e0c4',
+          300: '#82c699',
+          400: '#4aa86b',
+          500: '#22c55e', // Fresh leaf green highlight
+          600: '#15803d', // Mid forest pine
+          700: '#0e5a23', // Primary Deep Pine (logo calligraphy & cart)
+          800: '#0a451b', // Deep Pine hover
+          900: '#073314', // Darkest Pine
+          950: '#04210c', // Deep Pine Night (Admin sidebar)
+        },
+        leaf: {
           400: '#4ade80',
           500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d', // Primary brand green
-          800: '#166534',
-          900: '#14532d',
-          950: '#052e16',
+          600: '#52a52e',
         },
         accent: {
-          50:  '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80', // Fresh green accent
-          500: '#22c55e',
+          50:  '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b', // Golden Harvest Amber (logo swoosh)
+          600: '#d97706',
+          700: '#b45309',
         },
         surface: {
           DEFAULT: '#ffffff',
-          muted: '#f9fafb',
-          subtle: '#f3f4f6',
-          border: '#e5e7eb',
+          muted: '#f7f7f2',   // Warm alabaster grocery canvas
+          subtle: '#efefe8',  // Warm stone pill
+          border: '#e4e6dd',  // Soft sage-stone border
         },
         foreground: {
-          DEFAULT: '#111827',
-          muted: '#6b7280',
-          subtle: '#9ca3af',
+          DEFAULT: '#142218', // Pine charcoal text
+          muted: '#556358',
+          subtle: '#859287',
         },
       },
       borderRadius: {

@@ -4,11 +4,12 @@ import Footer from './Footer';
 import CartDrawer from '@/components/ui/CartDrawer';
 import ProductQuickViewModal from '@/features/catalog/ProductQuickViewModal';
 import FloatingBasketBar from '@/components/storefront/FloatingBasketBar';
+import DeliveryLocationSelectorModal from '@/features/delivery/DeliveryLocationSelectorModal';
 import { useAuthStore } from '@/features/auth/store';
 
 /**
  * Wraps all customer-facing pages with the shared Header, Footer, CartDrawer,
- * ProductQuickViewModal, and FloatingBasketBar.
+ * ProductQuickViewModal, FloatingBasketBar, and DeliveryLocationSelectorModal.
  * React Router's <Outlet> renders the matched child route.
  */
 export default function StorefrontLayout() {
@@ -20,6 +21,7 @@ export default function StorefrontLayout() {
       <Header />
       {isCustomer && <CartDrawer />}
       <ProductQuickViewModal />
+      <DeliveryLocationSelectorModal />
       {isCustomer && <FloatingBasketBar />}
       <main id="main-content" className="flex-1">
         <Outlet />

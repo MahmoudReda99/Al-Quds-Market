@@ -35,8 +35,8 @@ export default function AuthModal() {
 
         {/* Brand header */}
         <div className="flex flex-col items-center text-center mb-6">
-          <Logo size="lg" showText={false} />
-          <h2 className="mt-3 text-2xl font-bold text-foreground">
+          <Logo size="xl" showText={false} />
+          <h2 className="mt-2 text-2xl font-bold text-foreground">
             {view === 'login' ? t('auth.loginTitle') : t('auth.signupTitle')}
           </h2>
           <p className="mt-1 text-sm text-foreground-muted">

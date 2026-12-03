@@ -6,7 +6,6 @@ import NotFoundPage from '@/components/storefront/NotFoundPage';
 import ProfilePage from '@/features/auth/ProfilePage';
 import AuthModal from '@/features/auth/AuthModal';
 import AdminRouteGuard from '@/features/auth/AdminRouteGuard';
-import ProtectedRouteGuard from '@/features/auth/ProtectedRouteGuard';
 import { useAuthStore } from '@/features/auth/store';
 
 // Phase 3 Catalog & Favorites Pages
@@ -32,6 +31,7 @@ import ScrollToTop from '@/components/layout/ScrollToTop';
 export default function App() {
   const initializeAuth = useAuthStore((s) => s.initialize);
   const user = useAuthStore((s) => s.user);
+  const profile = useAuthStore((s) => s.profile);
   const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   useEffect(() => {
@@ -56,7 +56,11 @@ export default function App() {
             path="/login"
             element={
               user ? (
-                <Navigate to="/account" replace />
+                profile?.role === 'admin' ? (
+                  <Navigate to="/admin" replace />
+                ) : (
+                  <Navigate to="/account" replace />
+                )
               ) : (
                 <AuthActionTrigger action="login" openAuthModal={openAuthModal} />
               )
@@ -83,31 +87,8 @@ export default function App() {
           {/* Cart & Orders — Phase 4 & Phase 5 */}
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
-          <Route
-            path="/orders"
-            element={
-              <ProtectedRouteGuard>
-                <OrdersPage />
-              </ProtectedRouteGuard>
-            }
-          />
-          <Route
-            path="/orders/:id"
-            element={
-              <ProtectedRouteGuard>
-                <OrderDetailPage />
-              </ProtectedRouteGuard>
-            }
-          />
-          <Route
-            path="/admin"
-            element={
-              <AdminRouteGuard>
-                <AdminDashboard />
-              </AdminRouteGuard>
-            }
-          />
-
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
           {/* Customer Service & Support */}
           <Route path="/faq" element={<CustomerServicePage defaultTab="faq" />} />
           <Route path="/contact" element={<CustomerServicePage defaultTab="contact" />} />
@@ -116,6 +97,16 @@ export default function App() {
           <Route path="/terms" element={<CustomerServicePage defaultTab="terms" />} />
           <Route path="/customer-service" element={<CustomerServicePage />} />
         </Route>
+
+        {/* Dedicated Standalone Admin Portal */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRouteGuard>
+              <AdminDashboard />
+            </AdminRouteGuard>
+          }
+        />
 
         {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />

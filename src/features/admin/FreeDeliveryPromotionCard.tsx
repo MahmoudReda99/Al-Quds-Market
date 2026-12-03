@@ -57,7 +57,7 @@ export default function FreeDeliveryPromotionCard({
                 {isAr ? 'إعدادات عرض التوصيل المجاني للمتجر' : 'Storefront Free Delivery Promotion Settings'}
               </h3>
               {savedSuccess && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white animate-fade-in shadow-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-0.5 text-xs font-bold text-white animate-fade-in shadow-xs">
                   <Check size={12} />
                   <span>{isAr ? 'تم الحفظ' : 'Saved'}</span>
                 </span>
@@ -81,8 +81,8 @@ export default function FreeDeliveryPromotionCard({
             onClick={handleToggle}
             className={`flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black transition-all shadow-xs cursor-pointer ${
               isEnabled
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'bg-neutral-200 text-neutral-600 hover:bg-neutral-300'
+                ? 'bg-brand-700 text-white hover:bg-brand-800'
+                : 'bg-surface-subtle text-foreground-muted hover:bg-surface-border'
             }`}
           >
             {isEnabled ? (
@@ -190,16 +190,16 @@ export default function FreeDeliveryPromotionCard({
           {isEnabled ? (
             <div className="space-y-3">
               {/* Preview 1: Basket Pill */}
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 flex items-center justify-between">
+              <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Sparkles size={16} className="text-emerald-700 shrink-0" />
-                  <span className="text-xs font-bold text-emerald-900">
+                  <Sparkles size={16} className="text-accent-500 shrink-0" />
+                  <span className="text-xs font-bold text-brand-900">
                     {isAr
                       ? `رائع! حصلت على توصيل مجاني لهذا الطلب! (فوق ${threshold} ج.م)`
                       : `Great! You have free delivery on this order! (Over ${threshold} EGP)`}
                   </span>
                 </div>
-                <span className="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-extrabold bg-brand-700 text-white px-2 py-0.5 rounded-full">
                   {isAr ? 'مفعل' : 'Active'}
                 </span>
               </div>

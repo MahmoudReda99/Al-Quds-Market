@@ -118,10 +118,10 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           ) : null}
         </div>
 
-        {/* End corner: Green quantity badge if inCart, plus favorite heart */}
+        {/* End corner: Deep Pine quantity badge if inCart, plus favorite heart */}
         <div className="flex items-center gap-1.5 pointer-events-auto">
           {inCart && inCart.quantity > 0 && (
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs font-black text-white shadow-md">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-700 text-xs font-black text-white shadow-md ring-2 ring-white">
               {inCart.quantity}
             </span>
           )}
@@ -231,7 +231,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
                 isOutOfStock
                   ? 'bg-surface-border text-foreground-subtle cursor-not-allowed'
                   : isAddedRecently
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-brand-600 text-white'
                   : inCart
                   ? 'bg-brand-700 text-white hover:bg-brand-800'
                   : 'bg-brand-50 text-brand-700 hover:bg-brand-700 hover:text-white'

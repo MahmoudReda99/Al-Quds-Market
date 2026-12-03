@@ -30,9 +30,9 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
           <div className="lg:col-span-1">
-            <Link to="/" className="inline-flex items-center gap-2 rounded-lg">
-              <Logo size="md" showText={false} />
-              <span className="text-base font-bold text-brand-700">{t('common.appName')}</span>
+            <Link to="/" className="inline-flex items-center rounded-lg" aria-label={t('common.appName')}>
+              <Logo size="lg" showText={false} />
+              <span className="sr-only">{t('common.appName')}</span>
             </Link>
             <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
               {t('footer.aboutDesc')}

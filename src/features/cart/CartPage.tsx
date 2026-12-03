@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCartStore } from './store';
 import { useAuthStore } from '@/features/auth/store';
 import { useDeliveryAreasQuery } from '@/features/checkout/hooks';
 import { calculateDelivery } from '@/features/checkout/api';
+import { useDeliveryLocationStore } from '@/features/delivery/deliveryLocationStore';
 import { localizedText } from '@/lib/utils';
 import { resolveProductImage } from '@/lib/productImages';
 import i18n from '@/lib/i18n';
@@ -43,10 +44,19 @@ export default function CartPage() {
   // Delivery areas from live Supabase
   const { data: deliveryAreas = [], isLoading: isLoadingAreas } = useDeliveryAreasQuery();
 
+  const savedAreaId = useDeliveryLocationStore((s) => s.selectedAreaId);
+  const setSelectedLocationAreaId = useDeliveryLocationStore((s) => s.setSelectedAreaId);
+
   // Selected delivery area for dynamic fee estimation
-  const [selectedAreaId, setSelectedAreaId] = useState<string>('');
+  const [selectedAreaId, setSelectedAreaId] = useState<string>(savedAreaId);
   const [orderNotes, setOrderNotes] = useState<string>('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+
+  useEffect(() => {
+    if (savedAreaId && !selectedAreaId) {
+      setSelectedAreaId(savedAreaId);
+    }
+  }, [savedAreaId, selectedAreaId]);
 
   const selectedArea: DeliveryArea | undefined = deliveryAreas.find(
     (area) => area.id === selectedAreaId
@@ -378,19 +388,18 @@ export default function CartPage() {
 
               <select
                 value={selectedAreaId}
-                onChange={(e) => setSelectedAreaId(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedAreaId(val);
+                  setSelectedLocationAreaId(val, deliveryAreas);
+                }}
                 disabled={isLoadingAreas}
                 className="w-full rounded-2xl border border-surface-border bg-surface-muted px-3.5 py-3 text-sm font-medium text-foreground focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 shadow-sm"
               >
                 <option value="">{t('checkout.selectArea')}</option>
                 {deliveryAreas.map((area) => (
                   <option key={area.id} value={area.id}>
-                    {localizedText(area.name_ar, area.name_en, lang)} (
-                    {area.fee.toFixed(2)} {t('common.currency')}
-                    {area.free_delivery_threshold
-                      ? ` - ${t('common.free')} فوق ${area.free_delivery_threshold} ${t('common.currency')}`
-                      : ''}
-                    )
+                    {localizedText(area.name_ar, area.name_en, lang)}
                   </option>
                 ))}
               </select>
