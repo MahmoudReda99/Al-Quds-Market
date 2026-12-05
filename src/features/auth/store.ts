@@ -1,7 +1,54 @@
 import { create } from 'zustand';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { useAdminStore } from '@/features/admin/adminStore';
 import type { Profile } from '@/types';
+
+const LOCAL_STAFF_SESSION_KEY = 'al-quds-local-staff-session';
+
+interface StoredLocalStaffSession {
+  user: User;
+  profile: Profile;
+}
+
+function readLocalStaffSession(): StoredLocalStaffSession | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_STAFF_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredLocalStaffSession;
+    if (!parsed?.user?.id || !parsed?.profile?.id) return null;
+
+    // Re-validate against staff list so locked or deleted staff are logged out on refresh
+    const staffUsers = useAdminStore.getState().staffUsers;
+    if (staffUsers.length > 0) {
+      const matched = staffUsers.find((u) => u.id === parsed.user.id);
+      if (!matched || matched.is_locked) {
+        localStorage.removeItem(LOCAL_STAFF_SESSION_KEY);
+        return null;
+      }
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalStaffSession(data: StoredLocalStaffSession): void {
+  try {
+    localStorage.setItem(LOCAL_STAFF_SESSION_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+function clearLocalStaffSession(): void {
+  try {
+    localStorage.removeItem(LOCAL_STAFF_SESSION_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 interface AuthState {
   user: User | null;
@@ -48,19 +95,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { data: { session } } = await supabase.auth.getSession();
       
       if (session?.user) {
+        clearLocalStaffSession();
         set({ user: session.user, session });
         await get().refreshProfile();
       } else {
-        set({ user: null, session: null, profile: null });
+        const localStaff = readLocalStaffSession();
+        if (localStaff) {
+          set({ user: localStaff.user, session: null, profile: localStaff.profile });
+        } else {
+          set({ user: null, session: null, profile: null });
+        }
       }
 
       // Listen for auth state changes (sign in, sign out, token refresh)
       supabase.auth.onAuthStateChange(async (_event, session) => {
         if (session?.user) {
+          clearLocalStaffSession();
           set({ user: session.user, session });
           await get().refreshProfile();
         } else {
-          set({ user: null, session: null, profile: null });
+          const localStaff = readLocalStaffSession();
+          if (localStaff) {
+            set({ user: localStaff.user, session: null, profile: localStaff.profile });
+          } else {
+            set({ user: null, session: null, profile: null });
+          }
         }
       });
     } catch (err) {
@@ -105,6 +164,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signOut: async () => {
+    clearLocalStaffSession();
     await supabase.auth.signOut();
     set({ user: null, session: null, profile: null });
   },
@@ -136,6 +196,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       created_at: now,
     };
 
+    writeLocalStaffSession({ user: localUser, profile: localProfile });
     set({ user: localUser, session: null, profile: localProfile, isLoading: false });
   },
 }));
