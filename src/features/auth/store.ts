@@ -17,6 +17,13 @@ interface AuthState {
   closeAuthModal: () => void;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  signInLocalStaff: (staff: {
+    id: string;
+    username: string;
+    full_name: string;
+    phone: string;
+    role: 'admin' | 'operator' | 'guest';
+  }) => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -100,5 +107,35 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signOut: async () => {
     await supabase.auth.signOut();
     set({ user: null, session: null, profile: null });
+  },
+
+  signInLocalStaff: (staff) => {
+    const now = new Date().toISOString();
+    const internalEmail = `${staff.username}@alqudsmarket.com`;
+    const localUser = {
+      id: staff.id,
+      email: internalEmail,
+      user_metadata: {
+        full_name: staff.full_name,
+        phone: staff.phone,
+        username: staff.username,
+        staff_role: staff.role,
+      },
+      app_metadata: {},
+      aud: 'authenticated',
+      created_at: now,
+    } as unknown as User;
+
+    const localProfile: Profile = {
+      id: staff.id,
+      email: internalEmail,
+      full_name: staff.full_name,
+      phone: staff.phone,
+      preferred_language: 'ar',
+      role: staff.role === 'guest' ? 'customer' : 'admin',
+      created_at: now,
+    };
+
+    set({ user: localUser, session: null, profile: localProfile, isLoading: false });
   },
 }));

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from './store';
+import { useAdminStore } from '@/features/admin/adminStore';
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -24,6 +25,7 @@ export default function LoginForm({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const refreshProfile = useAuthStore((s) => s.refreshProfile);
+  const signInLocalStaff = useAuthStore((s) => s.signInLocalStaff);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,6 +34,37 @@ export default function LoginForm({
 
     try {
       const rawInput = email.trim();
+
+      // 1. Check market staff accounts (username + password only)
+      if (!rawInput.includes('@')) {
+        const staffList = useAdminStore.getState().staffUsers;
+        const matchedStaff = staffList.find(
+          (u) => u.username.toLowerCase() === rawInput.toLowerCase()
+        );
+
+        if (matchedStaff) {
+          if (matchedStaff.is_locked) {
+            setErrorMsg('هذا الحساب مقفل حالياً. يرجى التواصل مع الإدارة | Account is locked.');
+            return;
+          }
+
+          if (matchedStaff.password && matchedStaff.password === password) {
+            signInLocalStaff({
+              id: matchedStaff.id,
+              username: matchedStaff.username,
+              full_name: matchedStaff.full_name,
+              phone: matchedStaff.phone,
+              role: matchedStaff.role,
+            });
+            if (matchedStaff.role === 'admin' || matchedStaff.role === 'operator') {
+              navigate('/admin');
+            }
+            onSuccess?.();
+            return;
+          }
+        }
+      }
+
       const normalizedEmail = rawInput.includes('@') ? rawInput : `${rawInput}@alqudsmarket.com`;
 
       const { data, error } = await supabase.auth.signInWithPassword({

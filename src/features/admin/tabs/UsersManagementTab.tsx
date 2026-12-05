@@ -10,7 +10,6 @@ import {
   Search,
   Check,
   X,
-  Mail,
 } from 'lucide-react';
 import { useAdminStore } from '../adminStore';
 import type { StaffUser, UserStaffRole } from '../types';
@@ -36,7 +35,6 @@ export default function UsersManagementTab() {
   const [newFullName, setNewFullName] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [newPhone, setNewPhone] = useState('');
-  const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<UserStaffRole>('operator');
   const [newPassword, setNewPassword] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
@@ -68,7 +66,6 @@ export default function UsersManagementTab() {
     setNewFullName('');
     setNewUsername('');
     setNewPhone('');
-    setNewEmail('');
     setNewRole('operator');
     setNewPassword('');
     setAddError(null);
@@ -99,7 +96,7 @@ export default function UsersManagementTab() {
       full_name: newFullName.trim(),
       username: newUsername.trim(),
       phone: newPhone.trim(),
-      email: newEmail.trim() || `${newUsername.trim().toLowerCase()}@alqudsmarket.com`,
+      password: newPassword,
       role: newRole,
     });
 
@@ -263,9 +260,8 @@ export default function UsersManagementTab() {
                           </div>
                           <div>
                             <p className="font-bold text-foreground">{u.full_name}</p>
-                            <p className="text-[11px] text-foreground-muted flex items-center gap-1 mt-0.5">
-                              <Mail size={11} />
-                              <span>{u.email}</span>
+                            <p className="text-[11px] font-mono text-foreground-muted mt-0.5">
+                              @{u.username}
                             </p>
                           </div>
                         </div>
@@ -421,18 +417,6 @@ export default function UsersManagementTab() {
                     required
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-foreground mb-1">
-                  {isAr ? 'البريد الإلكتروني' : 'Email Address'}
-                </label>
-                <Input
-                  type="email"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="ahmed@alqudsmarket.com"
-                />
               </div>
 
               <div>

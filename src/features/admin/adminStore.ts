@@ -177,9 +177,12 @@ export const useAdminStore = create<AdminStoreState>()(
             u.id === id ? { ...u, is_locked: !u.is_locked } : u
           ),
         })),
-      updateUserPassword: (_id, _newPass) => {
-        // Password update simulated and logged safely
-      },
+      updateUserPassword: (id, newPass) =>
+        set((state) => ({
+          staffUsers: state.staffUsers.map((u) =>
+            u.id === id ? { ...u, password: newPass } : u
+          ),
+        })),
       updateStaffUser: (id, updates) =>
         set((state) => ({
           staffUsers: state.staffUsers.map((u) => (u.id === id ? { ...u, ...updates } : u)),

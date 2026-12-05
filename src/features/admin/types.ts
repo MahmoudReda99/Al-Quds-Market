@@ -15,7 +15,8 @@ export interface StaffUser {
   username: string;
   full_name: string;
   phone: string;
-  email: string;
+  email?: string;
+  password?: string;
   role: UserStaffRole;
   is_locked: boolean;
   created_at: string;
