@@ -38,6 +38,7 @@ export default function AdminSidebar({
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
   const signOut = useAuthStore((s) => s.signOut);
+  const isOperator = user?.user_metadata?.staff_role === 'operator';
 
   const activeTab = useAdminStore((s) => s.activeTab);
   const setActiveTab = useAdminStore((s) => s.setActiveTab);
@@ -48,6 +49,7 @@ export default function AdminSidebar({
     labelEn: string;
     icon: typeof LayoutDashboard;
     badge?: string;
+    adminOnly?: boolean;
   }[] = [
     {
       id: 'dashboard',
@@ -60,6 +62,7 @@ export default function AdminSidebar({
       labelAr: 'الأقسام والتصنيفات',
       labelEn: 'Categories',
       icon: FolderTree,
+      adminOnly: true,
     },
     {
       id: 'products',
@@ -72,6 +75,7 @@ export default function AdminSidebar({
       labelAr: 'المستخدمين والمشرفين',
       labelEn: 'Staff & Users',
       icon: UserCheck,
+      adminOnly: true,
     },
     {
       id: 'clients',
@@ -84,6 +88,7 @@ export default function AdminSidebar({
       labelAr: 'مناطق ورسوم التوصيل',
       labelEn: 'Delivery Zones & Fees',
       icon: MapPin,
+      adminOnly: true,
     },
     {
       id: 'drivers',
@@ -98,6 +103,8 @@ export default function AdminSidebar({
       icon: Boxes,
     },
   ];
+
+  const visibleNavItems = isOperator ? navItems.filter((item) => !item.adminOnly) : navItems;
 
   const handleSelectTab = (tabId: AdminTab) => {
     setActiveTab(tabId);
@@ -158,7 +165,13 @@ export default function AdminSidebar({
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="inline-block h-2 w-2 rounded-full bg-accent-400 animate-pulse" />
                 <span className="text-[10px] font-medium text-brand-200/80">
-                  {profile?.role === 'admin' ? (isAr ? 'مدير بصلاحيات كاملة' : 'Super Admin') : (isAr ? 'مشغل عمليات' : 'Operator')}
+                  {isOperator
+                    ? isAr
+                      ? 'مشغل عمليات'
+                      : 'Operator'
+                    : isAr
+                    ? 'مدير بصلاحيات كاملة'
+                    : 'Super Admin'}
                 </span>
               </div>
             </div>
@@ -167,7 +180,7 @@ export default function AdminSidebar({
 
         {/* Nav Links */}
         <nav className="space-y-1 px-3 py-2">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
 

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAdminOrdersQuery, useUpdateOrderStatusAdminMutation } from '@/features/orders/hooks';
 import type { OrderStatus } from '@/types';
+import { useAuthStore } from '@/features/auth/store';
 import { useAdminStore } from './adminStore';
 import AdminSidebar from './components/AdminSidebar';
 import AdminHeader from './components/AdminHeader';
@@ -20,7 +21,18 @@ import InventoryManagementTab from './tabs/InventoryManagementTab';
 export default function AdminDashboard() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  const user = useAuthStore((s) => s.user);
+  const isOperator = user?.user_metadata?.staff_role === 'operator';
+
   const activeTab = useAdminStore((s) => s.activeTab);
+  const setActiveTab = useAdminStore((s) => s.setActiveTab);
+
+  // Prevent operator from staying on admin-only tabs
+  useEffect(() => {
+    if (isOperator && (activeTab === 'categories' || activeTab === 'users' || activeTab === 'delivery')) {
+      setActiveTab('dashboard');
+    }
+  }, [isOperator, activeTab, setActiveTab]);
 
   // Live Orders Query
   const {
@@ -62,10 +74,11 @@ export default function AdminDashboard() {
               orders={orders}
               onUpdateOrderStatus={handleUpdateOrderStatus}
               isUpdatingStatus={updateStatusMutation.isPending}
+              isOperator={isOperator}
             />
           )}
 
-          {activeTab === 'categories' && <CategoriesManagementTab />}
+          {!isOperator && activeTab === 'categories' && <CategoriesManagementTab />}
 
           {activeTab === 'products' && (
             <div className="rounded-3xl border border-surface-border bg-white p-6 shadow-card">
@@ -73,11 +86,11 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {activeTab === 'users' && <UsersManagementTab />}
+          {!isOperator && activeTab === 'users' && <UsersManagementTab />}
 
           {activeTab === 'clients' && <ClientsManagementTab orders={orders} />}
 
-          {activeTab === 'delivery' && <DeliveryZonesTab />}
+          {!isOperator && activeTab === 'delivery' && <DeliveryZonesTab />}
 
           {activeTab === 'drivers' && <DriversManagementTab />}
 

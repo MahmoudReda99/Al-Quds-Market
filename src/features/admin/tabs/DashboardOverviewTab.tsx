@@ -29,6 +29,7 @@ interface DashboardOverviewTabProps {
   orders: OrderDetail[];
   onUpdateOrderStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
   isUpdatingStatus: boolean;
+  isOperator?: boolean;
 }
 
 export function getStatusTheme(status: OrderStatus, isAr: boolean) {
@@ -88,6 +89,7 @@ export default function DashboardOverviewTab({
   orders,
   onUpdateOrderStatus,
   isUpdatingStatus,
+  isOperator = false,
 }: DashboardOverviewTabProps) {
   const { i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
@@ -161,7 +163,8 @@ export default function DashboardOverviewTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Top High-Level Financial & Orders KPI Cards */}
+      {/* 1. Top High-Level Financial & Orders KPI Cards (Admin Only) */}
+      {!isOperator && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Sales Card */}
         <div className="rounded-3xl border border-surface-border bg-white p-5 shadow-card hover:border-brand-300 transition-all">
@@ -256,6 +259,7 @@ export default function DashboardOverviewTab({
           </div>
         </button>
       </div>
+      )}
 
       {/* 2. COMPACT Unified Order Status Section (NOT spreaded, as requested) */}
       <div className="rounded-3xl border border-surface-border bg-white p-6 shadow-card space-y-4">
@@ -320,7 +324,8 @@ export default function DashboardOverviewTab({
         </div>
       </div>
 
-      {/* 3. User Statistics & Store Offers Row (Grid of 2 Cards) */}
+      {/* 3. User Statistics & Store Offers Row (Admin Only) */}
+      {!isOperator && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* User Statistics Card (5 Cols) -> Clicks go to corresponding pages */}
         <div className="lg:col-span-5 rounded-3xl border border-surface-border bg-white p-6 shadow-card space-y-4 flex flex-col justify-between">
@@ -531,6 +536,7 @@ export default function DashboardOverviewTab({
           </div>
         </div>
       </div>
+      )}
 
       {/* 5. Live Orders Dispatch & Tracking Feed (Satisfies test requirements) */}
       <div className="rounded-3xl border border-surface-border bg-white p-6 shadow-card space-y-4">
