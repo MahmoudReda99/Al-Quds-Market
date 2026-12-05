@@ -61,21 +61,23 @@ export default function CheckoutPage() {
   );
   const [deliveryAreaId, setDeliveryAreaId] = useState(stateAreaId || savedAreaId || '');
   const [addressLine, setAddressLine] = useState(savedDetailedAddress || '');
+  const [hasUserEditedAddress, setHasUserEditedAddress] = useState(false);
   const [notes, setNotes] = useState(stateNotes);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Sync saved area & address if loaded or changed
+  // Sync saved area if loaded or changed
   useEffect(() => {
     if (savedAreaId && !deliveryAreaId) {
       setDeliveryAreaId(savedAreaId);
     }
   }, [savedAreaId, deliveryAreaId]);
 
+  // Sync saved address from Location Modal only when user hasn't edited it yet
   useEffect(() => {
-    if (savedDetailedAddress && !addressLine) {
+    if (savedDetailedAddress && !hasUserEditedAddress) {
       setAddressLine(savedDetailedAddress);
     }
-  }, [savedDetailedAddress, addressLine]);
+  }, [savedDetailedAddress, hasUserEditedAddress]);
 
   // Sync profile details if loaded after mount
   useEffect(() => {
@@ -368,8 +370,15 @@ export default function CheckoutPage() {
                 type="text"
                 required
                 value={addressLine}
+                onFocus={() => {
+                  if (!hasUserEditedAddress && addressLine) {
+                    setAddressLine('');
+                    setHasUserEditedAddress(true);
+                  }
+                }}
                 onChange={(e) => {
                   const val = e.target.value;
+                  setHasUserEditedAddress(true);
                   setAddressLine(val);
                   setDetailedAddressInStore(val);
                 }}

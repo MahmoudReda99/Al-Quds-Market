@@ -8,13 +8,6 @@ export default function Footer() {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
 
-  const quickLinks = [
-    { to: '/', label: t('common.home') },
-    { to: '/categories', label: t('common.categories') },
-    { to: '/offers', label: t('common.offers') },
-    { to: '/account', label: t('common.account') },
-  ];
-
   const serviceLinks = [
     { to: '/faq', label: t('footer.faq') },
     { to: '/contact', label: t('footer.contactUs') },
@@ -25,20 +18,21 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-surface-border bg-surface-muted">
-      {/* Main footer content */}
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand column */}
-          <div className="lg:col-span-1">
-            <Link to="/" className="inline-flex items-center rounded-lg" aria-label={t('common.appName')}>
-              <Logo size="lg" showText={false} />
+      {/* Compact Horizontal Main Row */}
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          {/* Brand & Socials */}
+          <div className="flex items-center gap-4">
+            <Link
+              to="/"
+              className="inline-flex shrink-0 items-center rounded-lg"
+              aria-label={t('common.appName')}
+            >
+              <Logo size="md" showText={false} />
               <span className="sr-only">{t('common.appName')}</span>
             </Link>
-            <p className="mt-3 text-sm text-foreground-muted leading-relaxed">
-              {t('footer.aboutDesc')}
-            </p>
-            {/* Social links */}
-            <div className="mt-4 flex items-center gap-3">
+
+            <div className="flex items-center gap-2">
               {[
                 { Icon: Facebook, href: '#', label: 'Facebook' },
                 { Icon: Instagram, href: '#', label: 'Instagram' },
@@ -48,82 +42,51 @@ export default function Footer() {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-surface-border bg-white text-foreground-muted transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-surface-border bg-white text-foreground-muted transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Quick links */}
-          <div>
-            <h3 className="mb-4 text-sm font-semibold text-foreground">
-              {t('footer.quickLinks')}
-            </h3>
-            <ul className="space-y-2.5">
-              {quickLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-foreground-muted transition-colors hover:text-brand-700"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Customer Service Links — Horizontal */}
+          <nav
+            aria-label={t('footer.customerService')}
+            className="flex flex-wrap items-center gap-x-4 gap-y-1.5"
+          >
+            {serviceLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="text-xs sm:text-sm font-medium text-foreground-muted transition-colors hover:text-brand-700"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-          {/* Customer service */}
-          <div>
-            <h3 className="mb-4 text-sm font-semibold text-foreground">
-              {t('footer.customerService')}
-            </h3>
-            <ul className="space-y-2.5">
-              {serviceLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="text-sm text-foreground-muted transition-colors hover:text-brand-700"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Contact & COD Pill — Horizontal */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href="tel:+201110891114"
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-foreground-muted transition-colors hover:text-brand-700"
+            >
+              <Phone size={14} className="shrink-0 text-brand-700" />
+              <span dir="ltr">+20 111 089 1114</span>
+            </a>
 
-          {/* Contact */}
-          <div>
-            <h3 className="mb-4 text-sm font-semibold text-foreground">
-              {t('footer.contactUs')}
-            </h3>
-            <ul className="space-y-3">
-              <li>
-                <a
-                  href="tel:+20 111 089 1114"
-                  className="flex items-center gap-2 text-sm text-foreground-muted transition-colors hover:text-brand-700"
-                >
-                  <Phone size={15} className="shrink-0 text-brand-500" />
-                  <span dir="ltr">+20 111 089 1114</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="mailto:info@alqudsmarket.ps"
-                  className="flex items-center gap-2 text-sm text-foreground-muted transition-colors hover:text-brand-700"
-                >
-                  <Mail size={15} className="shrink-0 text-brand-500" />
-                  <span>info@alqudsmarket.ps</span>
-                </a>
-              </li>
-            </ul>
+            <a
+              href="mailto:info@alqudsmarket.ps"
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-foreground-muted transition-colors hover:text-brand-700"
+            >
+              <Mail size={14} className="shrink-0 text-brand-700" />
+              <span>info@alqudsmarket.ps</span>
+            </a>
 
-            {/* COD badge */}
-            <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2">
-              <span className="text-lg">💵</span>
-              <span className="text-xs font-semibold text-brand-700">
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 border border-brand-200/70 px-2.5 py-1">
+              <span className="text-sm">💵</span>
+              <span className="text-xs font-semibold text-brand-800">
                 {t('common.cashOnDelivery')}
               </span>
             </div>
@@ -131,26 +94,12 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="border-t border-surface-border">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
-          <p className="text-xs text-foreground-subtle">
+      {/* Slim Bottom Copyright Bar */}
+      <div className="border-t border-surface-border/80">
+        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-3 sm:px-6 lg:px-8">
+          <p className="text-xs text-foreground-subtle text-center">
             &copy; {currentYear} {t('common.appName')} — {t('footer.allRightsReserved')}
           </p>
-          <div className="flex items-center gap-4">
-            <Link
-              to="/privacy"
-              className="text-xs text-foreground-subtle transition-colors hover:text-foreground-muted"
-            >
-              {t('footer.privacyPolicy')}
-            </Link>
-            <Link
-              to="/terms"
-              className="text-xs text-foreground-subtle transition-colors hover:text-foreground-muted"
-            >
-              {t('footer.terms')}
-            </Link>
-          </div>
         </div>
       </div>
     </footer>
